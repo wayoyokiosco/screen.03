@@ -1,0 +1,452 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Wayoyo Menu Board</title>
+<meta name="claude:search" content="Menú digital animado de una cafetería para una pantalla horizontal 16:9. Muestra la carta fija en cuatro columnas con precios y un panel lateral que rota productos destacados con animaciones, más una cinta de avisos en movimiento. Colores rojo, crema, marrón y verde; tipografía condensada tipo pizarra de cafetería. También conocido como digital signage, menu board o carta para TV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Barlow+Semi+Condensed:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Layout: lienzo fijo 1920x1080 escalado a la pantalla; carta crema a la izquierda (4 columnas), panel de destacados a la derecha, cinta inferior. Look único de marca (sin modo oscuro). */
+:root{
+  --rojo:#AF272F;
+  --crema:#F0EAD6;
+  --marron:#6E4426;
+  --verde:#709F70;
+  --gris:#3C4043;
+  --crema-2:#E6DEC4;
+  --linea:rgba(110,68,38,.28);
+  --display:"Oswald","Arial Narrow",Impact,sans-serif;
+  --texto:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{
+  margin:0;background:var(--gris);color:var(--gris);overflow:hidden;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0;
+  box-sizing:border-box;
+}
+body.fs{padding-left:0;padding-right:0}
+#viewport{position:relative;width:100%;height:100%;display:grid;place-items:center}
+#stage{
+  width:1920px;height:1080px;flex:none;position:absolute;left:50%;top:50%;
+  transform-origin:center center;
+  display:grid;grid-template-columns:1340px 580px;grid-template-rows:1fr 64px;
+  background:var(--crema);overflow:hidden;
+  font-family:var(--texto);
+}
+
+/* ---------- CARTA ---------- */
+.carta{grid-column:1;grid-row:1;padding:40px 56px 24px;display:flex;flex-direction:column;gap:26px;min-width:0}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-bottom:3px solid var(--rojo);padding-bottom:14px}
+.marca{display:flex;align-items:baseline;gap:16px}
+.marca b{font-family:var(--display);font-weight:700;font-size:84px;line-height:.85;color:var(--rojo);letter-spacing:-.01em}
+.marca span{font-family:var(--display);font-weight:400;font-size:30px;color:var(--marron);letter-spacing:.04em}
+.cab-der{text-align:right;font-family:var(--display);color:var(--marron)}
+.cab-der .temp{font-size:22px;letter-spacing:.14em;text-transform:uppercase}
+.cab-der .hora{font-size:44px;font-weight:500;color:var(--gris);font-variant-numeric:tabular-nums;line-height:1}
+
+.cols{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px;min-height:0}
+.col{display:flex;flex-direction:column;gap:22px;min-width:0}
+.sec h2{
+  margin:0 0 8px;font-family:var(--display);font-weight:600;font-size:34px;line-height:1;
+  color:var(--rojo);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;gap:10px
+}
+.sec h2 i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--verde);flex:none}
+.sec h3{margin:8px 0 2px;font-family:var(--display);font-weight:400;font-size:18px;letter-spacing:.16em;text-transform:uppercase;color:var(--verde)}
+.it{display:flex;align-items:baseline;gap:8px;padding:3px 0;opacity:0;transform:translateY(8px);animation:entra .6s cubic-bezier(.2,.7,.2,1) forwards}
+.it .n{font-family:var(--display);font-weight:400;font-size:24px;line-height:1.15;color:var(--gris)}
+.it .d{display:block;font-family:var(--texto);font-style:italic;font-size:17px;line-height:1.15;color:var(--marron);margin-top:1px}
+.it .l{flex:1;border-bottom:2px dotted var(--linea);transform:translateY(-5px);min-width:12px}
+.it .p{font-family:var(--display);font-weight:500;font-size:24px;color:var(--rojo);font-variant-numeric:tabular-nums;white-space:nowrap}
+.it .p small{font-size:17px;color:var(--marron);font-weight:400}
+.it .nuevo{font-family:var(--display);font-size:13px;letter-spacing:.12em;background:var(--verde);color:var(--crema);padding:2px 6px 1px;border-radius:3px;margin-left:6px;vertical-align:4px}
+.it.brilla .n{animation:brilla 2.4s ease}
+.nota{font-family:var(--texto);font-size:16px;font-style:italic;color:var(--marron);line-height:1.25;margin-top:4px}
+
+@keyframes entra{to{opacity:1;transform:none}}
+@keyframes brilla{0%,100%{color:var(--gris)}30%,60%{color:var(--rojo)}}
+
+/* ---------- CINTA ---------- */
+.cinta{grid-column:1;grid-row:2;background:var(--rojo);color:var(--crema);overflow:hidden;display:flex;align-items:center;position:relative}
+.cinta-pista{display:flex;white-space:nowrap;animation:cinta 48s linear infinite;will-change:transform}
+.cinta-pista span{font-family:var(--display);font-size:26px;letter-spacing:.04em;padding:0 28px;display:inline-flex;align-items:center;gap:28px}
+.cinta-pista span::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--crema);opacity:.8}
+@keyframes cinta{to{transform:translateX(-50%)}}
+
+/* ---------- PANEL DESTACADOS ---------- */
+.panel{grid-column:2;grid-row:1 / span 2;position:relative;overflow:hidden;background:var(--rojo);color:var(--crema);transition:background-color 1s ease}
+.slide{position:absolute;inset:0;padding:64px 56px 90px;display:flex;flex-direction:column;justify-content:flex-end;gap:18px;visibility:hidden}
+.slide.on{visibility:visible}
+.bola{position:absolute;border-radius:50%;pointer-events:none}
+.bola.b1{width:520px;height:520px;right:-170px;top:-130px;background:var(--b1,var(--verde));transform:scale(.2);opacity:0}
+.bola.b2{width:150px;height:150px;left:56px;top:250px;background:var(--b2,var(--crema));transform:scale(0)}
+.slide.on .b1{animation:bola 1.2s cubic-bezier(.2,.8,.2,1) forwards}
+.slide.on .b2{animation:bola2 1s .35s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes bola{to{transform:scale(1);opacity:1}}
+@keyframes bola2{to{transform:scale(1)}}
+
+.vapor{position:absolute;left:84px;top:110px;width:100px;height:140px;opacity:0}
+.slide.on .vapor{opacity:1;transition:opacity .6s .9s}
+.vapor path{fill:none;stroke:var(--crema);stroke-width:7;stroke-linecap:round;stroke-dasharray:160;stroke-dashoffset:160;animation:vapor 3.2s ease-in-out infinite}
+.vapor path:nth-child(2){animation-delay:.5s}
+.vapor path:nth-child(3){animation-delay:1s}
+@keyframes vapor{0%{stroke-dashoffset:160;opacity:0}30%{opacity:.9}70%{stroke-dashoffset:0;opacity:.7}100%{stroke-dashoffset:-160;opacity:0}}
+
+.kicker{position:relative;font-family:var(--display);font-size:24px;letter-spacing:.2em;text-transform:uppercase;opacity:0;transform:translateX(-30px)}
+.slide.on .kicker{animation:desliza .7s .2s cubic-bezier(.2,.7,.2,1) forwards}
+.titulo{position:relative;margin:0;font-family:var(--display);font-weight:700;font-size:112px;line-height:.9;text-transform:uppercase;letter-spacing:-.01em;text-wrap:balance}
+.titulo .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.04em}
+.titulo .w > span{display:inline-block;transform:translateY(105%)}
+.slide.on .titulo .w > span{animation:sube .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.35s + var(--i) * .12s)}
+.sub{position:relative;font-family:var(--display);font-weight:400;font-size:34px;line-height:1.1;opacity:0}
+.desc{position:relative;font-family:var(--texto);font-size:27px;line-height:1.3;max-width:460px;opacity:0}
+.slide.on .sub{animation:aparece .8s .9s forwards}
+.slide.on .desc{animation:aparece .8s 1.1s forwards}
+.pie{position:relative;display:flex;align-items:center;gap:18px;margin-top:10px;min-height:120px}
+.precio{
+  width:128px;height:128px;border-radius:50%;background:var(--crema);color:var(--rojo);
+  display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:38px;
+  font-variant-numeric:tabular-nums;transform:scale(0) rotate(-25deg);flex:none
+}
+.precio small{display:block;font-size:15px;font-weight:400;letter-spacing:.1em;text-align:center;margin-top:-26px}
+.slide.on .precio{animation:sello .7s 1.3s cubic-bezier(.3,1.6,.5,1) forwards}
+.etiqueta{font-family:var(--display);font-size:22px;letter-spacing:.14em;text-transform:uppercase;border:2px solid currentColor;border-radius:40px;padding:8px 18px 6px;opacity:0}
+.slide.on .etiqueta{animation:aparece .6s 1.5s forwards}
+@keyframes desliza{to{opacity:1;transform:none}}
+@keyframes sube{to{transform:none}}
+@keyframes aparece{to{opacity:1}}
+@keyframes sello{to{transform:scale(1) rotate(-8deg)}}
+
+.progreso{position:absolute;left:56px;right:56px;bottom:40px;display:flex;gap:8px;z-index:2}
+.progreso i{flex:1;height:5px;border-radius:3px;background:rgba(240,234,214,.28);overflow:hidden;position:relative}
+.progreso i b{position:absolute;inset:0;background:var(--crema);transform:scaleX(0);transform-origin:left}
+.progreso i.hecho b{transform:scaleX(1)}
+.progreso i.act b{animation:barra var(--dur,8s) linear forwards}
+@keyframes barra{to{transform:scaleX(1)}}
+
+/* ---------- CONTROLES ---------- */
+#fsbtn{
+  position:fixed;right:calc(16px + env(safe-area-inset-right, 0px));bottom:calc(16px + env(safe-area-inset-bottom, 0px));z-index:10;
+  font:500 15px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;
+  background:var(--crema);color:var(--rojo);border:2px solid var(--rojo);border-radius:30px;padding:10px 16px 8px;cursor:pointer;
+  transition:opacity .4s
+}
+#fsbtn:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+body.quieto #fsbtn{opacity:0;pointer-events:none}
+body.quieto{cursor:none}
+
+@media (prefers-reduced-motion: reduce){
+  .it{animation:none;opacity:1;transform:none}
+  .it.brilla .n{animation:none}
+  .cinta-pista{animation-duration:160s}
+  .slide.on .b1,.slide.on .b2,.slide.on .kicker,.slide.on .titulo .w > span,.slide.on .sub,.slide.on .desc,.slide.on .precio,.slide.on .etiqueta{animation-duration:.01s;animation-delay:0s}
+  .vapor path{animation:none;stroke-dashoffset:0;opacity:.6}
+}
+</style>
+
+<div id="viewport">
+  <div id="stage" aria-label="Carta de Wayoyo Grab&amp;Go">
+    <section class="carta">
+      <header class="cab">
+        <div class="marca"><b>WAYOYO</b><span>Grab&amp;Go</span></div>
+        <div class="cab-der">
+          <div class="temp">Carta otoño · invierno</div>
+          <div class="hora" id="hora">--:--</div>
+        </div>
+      </header>
+      <div class="cols" id="cols"></div>
+    </section>
+
+    <div class="cinta" aria-hidden="true"><div class="cinta-pista" id="cinta"></div></div>
+
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</div>
+<button id="fsbtn" type="button">Pantalla completa</button>
+
+<script>
+/* =====================================================================
+   CONTENIDO — edita aquí productos, precios y destacados.
+   precio: número (2.2) o lista para tamaños ([2.2, 2.4]); null = sin precio
+   ===================================================================== */
+const CARTA = [
+  [ // Columna 1
+    { titulo: "Cafés", grupos: [
+      { sub: "Calientes", items: [
+        ["Espresso", [1.9, 2.4]],
+        ["Wayoyo (americano)", [2.2, 2.4]],
+        ["Café con leche", [2.3, 2.6]],
+        ["Cortado", [1.9, 2.5]],
+        ["Latte", 2.6],
+        ["Flat White", 2.8],
+        ["Cappuccino", 2.75],
+        ["Café Mocha", 3.75],
+        ["V60 · Chemex · Sifón", 6],
+      ]},
+      { sub: "Fríos", items: [
+        ["Iced Latte", 3.5],
+        ["Iced Caramel Macchiato", 3.5],
+        ["Café Glaciar", 4],
+        ["Cold Brew", 4],
+        ["Coffee Tonic", 4.5],
+      ]},
+    ], nota: "Blend Triángulo de los Mocoties, Mérida (Venezuela). Premium Loma del Ovejo: +0,35 shot · +0,75 doble" },
+  ],
+  [ // Columna 2
+    { titulo: "Tés e infusiones", items: [
+      ["Infusiones y tés", 2],
+      ["Chai Latte", 3.5],
+      ["Dirty Chai Latte", 4],
+      ["Matcha Latte", 3.25],
+      ["Golden Milk", 3.5],
+      ["Pink Latte", 3.5],
+      ["Iced Matcha", 4.5],
+    ]},
+    { titulo: "Bebidas", items: [
+      ["Flor de Jamaica", 2.5],
+      ["Aguapanela con limón", 1.75],
+      ["Agua de coco", 3],
+      ["Zumo de naranja natural", 1.5],
+      ["Smoothies", 4],
+      ["fitSHAKES proteicos", 5.55],
+      ["Maltín Polar", 2.5],
+    ]},
+  ],
+  [ // Columna 3
+    { titulo: "Arepas", items: [
+      ["La Viuda", 1.5, "arepa sola"],
+      ["Quesúa", 6, "mozzarella y cheddar"],
+      ["El Recreo", 7, "jamón y queso"],
+      ["Reina Pepiada", 8, "pollo y aguacate"],
+      ["Pelúa", 8, "carne mechada"],
+      ["Catira", 8.5, "carne mechada y cheddar"],
+      ["Bonita", 8, "atún, tomate, cebolla"],
+      ["Galega", 8, "chicharrones y Arzúa"],
+      ["Dominó", 8, "habas negras y queso"],
+      ["Arepa de Choclo", null, "con queso de mano"],
+    ]},
+    { titulo: "Empanadas", items: [
+      ["Queso · Pollo · Mechada", 3.5],
+      ["Cazón", 3.75],
+    ]},
+  ],
+  [ // Columna 4
+    { titulo: "Pandewfls", items: [
+      ["Solo", 1.5],
+      ["Sandu Mixto", 5],
+      ["Duo Dulce", 5],
+      ["Caprese", 5],
+    ]},
+    { titulo: "Sandus", items: [
+      ["Grilled Cheese", 3.5],
+      ["Mixto", 3.8],
+      ["Mozza Crunch", 4.5],
+    ]},
+    { titulo: "Platos", items: [
+      ["Pabellón Criollo", 13],
+      ["Minestrone", null],
+    ]},
+    { titulo: "Dulces", items: [
+      ["Cookies", 4.5],
+      ["Golfeado", 3.8],
+      ["Torta de Pan", 2.5],
+      ["Almojábana", 1.5],
+      ["Croissant", 1.5],
+      ["Pastitas", 1.5],
+      ["Churrepa", null, null, "nuevo"],
+    ]},
+  ],
+];
+
+const DESTACADOS = [
+  { fondo:"#AF272F", b1:"#709F70", b2:"#F0EAD6", vapor:true,
+    kicker:"Solo por Navidad", titulo:"Hallacas", sub:"Tradicional · Veggie",
+    desc:"La receta de casa, envuelta en hoja de plátano. Encárgalas para tu mesa.", etiqueta:"Navidad 2026" },
+  { fondo:"#6E4426", b1:"#AF272F", b2:"#709F70",
+    kicker:"Mesa navideña venezolana", titulo:"Pan de Jamón", sub:"Bollito · Carabina",
+    desc:"Jamón, pasas y aceitunas en masa dulce. El pan de diciembre.", etiqueta:"Navidad 2026" },
+  { fondo:"#3C4043", b1:"#6E4426", b2:"#F0EAD6",
+    kicker:"Para brindar", titulo:"Ponche Crema", sub:"El licor de las fiestas",
+    desc:"Cremoso, con canela y nuez moscada. Pregunta por la botella para regalar.", etiqueta:"Navidad 2026" },
+  { fondo:"#AF272F", b1:"#6E4426", b2:"#709F70", vapor:true,
+    kicker:"Nuevo de temporada", titulo:"Desgranado Maracucho", sub:"Maíz tierno · salsa de quesos",
+    desc:"Con bacon crunchy y parmesano. Tajín si te atreves. Se sirve calentito.", etiqueta:"Otoño · invierno" },
+  { fondo:"#6E4426", b1:"#F0EAD6", b2:"#AF272F",
+    kicker:"Novedad dulce", titulo:"Churrepa", sub:"Nuestra arepa más golosa",
+    desc:"La nueva incorporación de la sección de dulces.", etiqueta:"Nuevo" },
+  { fondo:"#AF272F", b1:"#F0EAD6", b2:"#709F70",
+    kicker:"La favorita de los Wayoyers", titulo:"Reina Pepiada", sub:"Arepa de pollo y aguacate",
+    desc:"Pollo mechado, aguacate y mayonesa en arepa recién hecha.", precio:8 },
+  { fondo:"#3C4043", b1:"#AF272F", b2:"#F0EAD6", vapor:true,
+    kicker:"Café 100% venezolano", titulo:"Mérida en tu taza", sub:"Cacao · almendra · caramelo",
+    desc:"Blend Triángulo de los Mocoties, 1.300 m de altura. Prueba el premium Loma del Ovejo.", precio:2.3, precioDesde:true },
+  { fondo:"#6E4426", b1:"#709F70", b2:"#F0EAD6", vapor:true,
+    kicker:"Merienda criolla", titulo:"Golfeado", sub:"El cinnamon roll venezolano",
+    desc:"Papelón, anís y queso rallado. Recién horneado.", precio:3.8 },
+];
+
+const AVISOS = [
+  "Café de especialidad de Mérida, Venezuela",
+  "Encarga tus hallacas para Navidad",
+  "Smoothies: cambia a leche vegetal o agua de coco +0,50",
+  "Arepack: 4 arepas para hacer en casa · 10,00",
+  "Todo para llevar · Grab&Go",
+  "Juan Flórez 140 · A Coruña",
+];
+
+const SEGUNDOS_POR_DESTACADO = 8;
+
+/* ===================================================================== */
+const euro = v => v.toFixed(2).replace(".", ",");
+const fmtPrecio = p => {
+  if (p == null) return "";
+  if (Array.isArray(p)) return `${euro(p[0])}<small> · ${euro(p[1])}</small>`;
+  return euro(p);
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function itemHTML(it, delay){
+  const [nombre, precio, desc, flag] = it;
+  return `<div class="it" style="animation-delay:${delay}s">
+    <div class="n">${esc(nombre)}${flag==="nuevo"?'<span class="nuevo">NUEVO</span>':""}${desc?`<span class="d">${esc(desc)}</span>`:""}</div>
+    <span class="l"></span>
+    <span class="p">${fmtPrecio(precio)}</span>
+  </div>`;
+}
+
+function pintarCarta(){
+  let d = 0.15;
+  const cols = document.getElementById("cols");
+  cols.innerHTML = CARTA.map(col => `<div class="col">${col.map(sec => {
+    let h = `<div class="sec"><h2><i></i>${esc(sec.titulo)}</h2>`;
+    const grupos = sec.grupos || [{items: sec.items}];
+    grupos.forEach(g => {
+      if (g.sub) h += `<h3>${esc(g.sub)}</h3>`;
+      g.items.forEach(it => { h += itemHTML(it, d); d += 0.025; });
+    });
+    if (sec.nota) h += `<div class="nota">${esc(sec.nota)}</div>`;
+    return h + `</div>`;
+  }).join("")}</div>`).join("");
+}
+
+function pintarCinta(){
+  const una = AVISOS.map(a => `<span>${esc(a)}</span>`).join("");
+  document.getElementById("cinta").innerHTML = una + una;
+}
+
+function tituloHTML(t){
+  return t.split(" ").map((w,i) => `<span class="w" style="--i:${i}"><span>${esc(w)}</span></span>`).join(" ");
+}
+
+const VAPOR = `<svg class="vapor" viewBox="0 0 100 140" aria-hidden="true">
+  <path d="M20 130 C 5 100, 35 85, 20 55 S 30 15, 22 5"/>
+  <path d="M50 130 C 35 100, 65 85, 50 55 S 60 15, 52 5"/>
+  <path d="M80 130 C 65 100, 95 85, 80 55 S 90 15, 82 5"/></svg>`;
+
+function pintarPanel(){
+  const panel = document.getElementById("panel");
+  panel.innerHTML = DESTACADOS.map(s => `
+    <div class="slide" style="--b1:${s.b1};--b2:${s.b2}">
+      <span class="bola b1"></span><span class="bola b2"></span>
+      ${s.vapor ? VAPOR : ""}
+      <div class="kicker">${esc(s.kicker)}</div>
+      <h2 class="titulo">${tituloHTML(s.titulo)}</h2>
+      <div class="sub">${esc(s.sub)}</div>
+      <div class="desc">${esc(s.desc)}</div>
+      <div class="pie">
+        ${s.precio != null ? `<div class="precio"><div>${euro(s.precio)}${s.precioDesde?"<small>DESDE</small>":""}</div></div>` : ""}
+        ${s.etiqueta ? `<span class="etiqueta">${esc(s.etiqueta)}</span>` : ""}
+      </div>
+    </div>`).join("") +
+    `<div class="progreso">${DESTACADOS.map(() => "<i><b></b></i>").join("")}</div>`;
+}
+
+let actual = -1, timer = null;
+function mostrar(n){
+  const slides = document.querySelectorAll(".slide");
+  const barras = document.querySelectorAll(".progreso i");
+  actual = (n + slides.length) % slides.length;
+  slides.forEach((s,i) => s.classList.toggle("on", i === actual));
+  barras.forEach((b,i) => {
+    b.classList.remove("act");
+    b.classList.toggle("hecho", i < actual);
+  });
+  void document.body.offsetWidth; // reinicia la animación de la barra
+  barras[actual].classList.add("act");
+  document.getElementById("panel").style.backgroundColor = DESTACADOS[actual].fondo;
+  clearTimeout(timer);
+  timer = setTimeout(() => { mostrar(actual + 1); brillar(); }, SEGUNDOS_POR_DESTACADO * 1000);
+}
+
+function brillar(){
+  const items = document.querySelectorAll(".it");
+  const el = items[Math.floor(Math.random() * items.length)];
+  if (!el) return;
+  el.classList.remove("brilla"); void el.offsetWidth; el.classList.add("brilla");
+}
+
+function reloj(){
+  const d = new Date();
+  document.getElementById("hora").textContent =
+    String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+
+function escalar(){
+  const st = document.getElementById("stage");
+  const vp = document.getElementById("viewport");
+  const s = Math.min(vp.clientWidth / 1920, vp.clientHeight / 1080);
+  st.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+
+/* Pantalla completa, cursor oculto y pantalla siempre encendida */
+const fsbtn = document.getElementById("fsbtn");
+fsbtn.addEventListener("click", async () => {
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch (e) { fsbtn.textContent = "Usa F11 para pantalla completa"; }
+});
+document.addEventListener("fullscreenchange", () => {
+  const on = !!document.fullscreenElement;
+  document.body.classList.toggle("fs", on);
+  fsbtn.textContent = on ? "Salir" : "Pantalla completa";
+  escalar();
+  pedirWakeLock();
+});
+let quietoT;
+function despertar(){
+  document.body.classList.remove("quieto");
+  clearTimeout(quietoT);
+  quietoT = setTimeout(() => document.body.classList.add("quieto"), 3000);
+}
+["mousemove","pointerdown","keydown"].forEach(ev => document.addEventListener(ev, despertar));
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") mostrar(actual + 1);
+  if (e.key === "ArrowLeft") mostrar(actual - 1);
+});
+async function pedirWakeLock(){
+  try { if ("wakeLock" in navigator) await navigator.wakeLock.request("screen"); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pedirWakeLock(); });
+
+/* Encoge los títulos largos (p. ej. "Desgranado Maracucho") para que ninguna palabra se salga del panel */
+function ajustarTitulos(){
+  document.querySelectorAll(".titulo").forEach(t => {
+    t.style.fontSize = "";
+    const max = t.clientWidth;
+    let size = parseFloat(getComputedStyle(t).fontSize);
+    const ancho = () => Math.max(...[...t.querySelectorAll(".w > span")].map(s => s.scrollWidth));
+    while (ancho() > max && size > 48) { size -= 4; t.style.fontSize = size + "px"; }
+  });
+}
+
+pintarCarta(); pintarCinta(); pintarPanel();
+ajustarTitulos();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarTitulos);
+escalar(); window.addEventListener("resize", escalar);
+reloj(); setInterval(reloj, 15000);
+mostrar(0); despertar(); pedirWakeLock();
+</script>
+
+</body></html>
